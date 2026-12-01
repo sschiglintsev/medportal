@@ -75,24 +75,6 @@ export function normalizeColumns(columns?: TempSheetColumnData[]): TempSheetColu
   return result;
 }
 
-/** Возраст для шапки (только отображение). */
-export function formatAge(birthDate: string | null | undefined): string {
-  if (!birthDate) return '';
-  const birth = new Date(birthDate);
-  if (isNaN(birth.getTime())) return '';
-  const now = new Date();
-  let years = now.getFullYear() - birth.getFullYear();
-  const m = now.getMonth() - birth.getMonth();
-  if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) years -= 1;
-  if (years < 0) return '';
-  if (years < 1) {
-    let months = (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth());
-    if (now.getDate() < birth.getDate()) months -= 1;
-    return months <= 0 ? 'менее мес.' : `${months} мес.`;
-  }
-  return `${years}`;
-}
-
 export function formatDateDisplay(iso: string | null | undefined): string {
   if (!iso) return '';
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);

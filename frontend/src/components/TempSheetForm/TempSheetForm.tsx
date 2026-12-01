@@ -7,19 +7,15 @@ import {
   TEMP_SHEET_TITLE,
   buildTempPoints,
   buildTempSegments,
-  formatAge,
   formatDateDisplay,
   formatTimeDisplay,
 } from '../../Core/utils/tempSheetForm';
 import './TempSheetForm.scss';
 
 type Props = {
-  sheet: Pick<TempSheet, 'patient_name' | 'birth_date' | 'height_cm' | 'department_name'>;
+  sheet: Pick<TempSheet, 'patient_name' | 'birth_date' | 'department_name'>;
   columns: TempSheetColumnData[];
   mode: 'view' | 'edit' | 'print';
-  heightDraft?: string;
-  onHeightChange?: (value: string) => void;
-  onHeightBlur?: () => void;
   onCellChange?: (colIndex: number, field: keyof TempSheetColumnData, value: string | null) => void;
   onTempBandToggle?: (colIndex: number, band: TemperatureBand) => void;
   onCellClear?: (colIndex: number, field: keyof TempSheetColumnData) => void;
@@ -32,9 +28,6 @@ export function TempSheetForm({
   sheet,
   columns,
   mode,
-  heightDraft,
-  onHeightChange,
-  onHeightBlur,
   onCellChange,
   onTempBandToggle,
   showColumnNumbers = mode === 'edit',
@@ -84,7 +77,7 @@ export function TempSheetForm({
       ro.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [showGraph, points, columns, sheet.patient_name, sheet.height_cm, heightDraft]);
+  }, [showGraph, points, columns, sheet.patient_name]);
 
   const coordsByCol = useMemo(() => {
     const map = new Map<number, PointPx>();
@@ -191,22 +184,8 @@ export function TempSheetForm({
         <span>
           Фамилия, имя, отчество (при наличии){' '}
           <strong className="tsf__underline">{sheet.patient_name || '__________________'}</strong>
-          , возраст{' '}
-          <strong className="tsf__underline">{formatAge(sheet.birth_date) || '________'}</strong>
-          , рост пациента, см{' '}
-          {editable ? (
-            <input
-              className="tsf__height-input"
-              value={heightDraft ?? (sheet.height_cm != null ? String(sheet.height_cm) : '')}
-              onChange={(e) => onHeightChange?.(e.target.value)}
-              onBlur={() => onHeightBlur?.()}
-              placeholder="____"
-            />
-          ) : (
-            <strong className="tsf__underline">
-              {sheet.height_cm != null ? String(sheet.height_cm) : '________'}
-            </strong>
-          )}
+          , дата рождения{' '}
+          <strong className="tsf__underline">{formatDateDisplay(sheet.birth_date) || '________'}</strong>
         </span>
         {mode !== 'print' && (
           <span className="tsf__dept">Отделение: {sheet.department_name}</span>

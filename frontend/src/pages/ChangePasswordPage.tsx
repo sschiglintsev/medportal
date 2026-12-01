@@ -21,7 +21,7 @@ type FormValues = {
 export function ChangePasswordPage() {
   const user = useAppStore((s) => s.user);
   const token = useAppStore((s) => s.token);
-  const minPasswordLength = user?.role === 'employee' ? 8 : 15;
+  const minPasswordLength = 8;
   const setAuth = useAppStore((s) => s.setAuth);
   const clearAuth = useAppStore((s) => s.clearAuth);
   const [loading, setLoading] = useState(false);

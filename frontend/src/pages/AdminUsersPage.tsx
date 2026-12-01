@@ -233,7 +233,15 @@ export function AdminUsersPage() {
           <Form.Item
             name="password"
             label="Новый пароль"
-            extra="Оставьте пустым, чтобы не менять пароль"
+            extra="Оставьте пустым, чтобы не менять пароль. Минимум 8 символов."
+            rules={[
+              {
+                validator: (_, value: string | undefined) => {
+                  if (!value || value.length >= 8) return Promise.resolve();
+                  return Promise.reject(new Error('Минимум 8 символов'));
+                },
+              },
+            ]}
           >
             <Input.Password placeholder="Новый пароль" />
           </Form.Item>
@@ -289,7 +297,7 @@ export function AdminUsersPage() {
           <Form.Item
             name="password"
             label="Пароль"
-            rules={[{ required: true, message: 'Введите пароль' }, { min: 6, message: 'Минимум 6 символов' }]}
+            rules={[{ required: true, message: 'Введите пароль' }, { min: 8, message: 'Минимум 8 символов' }]}
           >
             <Input.Password autoComplete="new-password" />
           </Form.Item>

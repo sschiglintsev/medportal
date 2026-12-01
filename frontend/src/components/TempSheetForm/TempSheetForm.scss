@@ -34,21 +34,6 @@
     font-size: 13px;
   }
 
-  &__height-input {
-    width: 72px;
-    border: none;
-    border-bottom: 1px solid #000;
-    font: inherit;
-    text-align: center;
-    padding: 0 2px;
-    background: transparent;
-
-    &:focus {
-      outline: none;
-      background: #f0f5ff;
-    }
-  }
-
   &__table-wrap {
     overflow-x: auto;
   }

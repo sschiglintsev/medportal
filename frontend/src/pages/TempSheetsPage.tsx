@@ -12,7 +12,6 @@ import {
   DatePicker,
   Form,
   Input,
-  InputNumber,
   Modal,
   Select,
   Space,
@@ -177,11 +176,13 @@ export function TempSheetsPage() {
       }
 
       if (!patientId && values.new_patient_name) {
+        if (!values.new_birth_date) {
+          void message.error('Укажите дату рождения');
+          return;
+        }
         const created = await createTempSheetPatient(token, {
           full_name: values.new_patient_name,
-          birth_date: values.new_birth_date
-            ? (values.new_birth_date as dayjs.Dayjs).format('YYYY-MM-DD')
-            : null,
+          birth_date: (values.new_birth_date as dayjs.Dayjs).format('YYYY-MM-DD'),
         });
         patientId = created.id;
       }
@@ -194,7 +195,6 @@ export function TempSheetsPage() {
       const sheet = await createOrGetTempSheet(token, {
         patient_id: patientId,
         department_id: values.department_id,
-        height_cm: values.height_cm ?? null,
       });
 
       setCreateOpen(false);
@@ -409,11 +409,24 @@ export function TempSheetsPage() {
           <Form.Item label="ФИО нового ребёнка" name="new_patient_name" style={{ marginTop: 8 }}>
             <Input placeholder="ФИО" maxLength={255} />
           </Form.Item>
-          <Form.Item label="Дата рождения" name="new_birth_date">
+          <Form.Item
+            label="Дата рождения"
+            name="new_birth_date"
+            dependencies={['patient_id', 'new_patient_name']}
+            rules={[
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  const existingId = getFieldValue('patient_id') as number | undefined;
+                  const newName = (getFieldValue('new_patient_name') as string | undefined)?.trim();
+                  if (!existingId && newName && !value) {
+                    return Promise.reject(new Error('Укажите дату рождения'));
+                  }
+                  return Promise.resolve();
+                },
+              }),
+            ]}
+          >
             <DatePicker style={{ width: '100%' }} format="DD.MM.YYYY" />
-          </Form.Item>
-          <Form.Item label="Рост, см (необязательно)" name="height_cm">
-            <InputNumber min={0} max={300} step={0.1} style={{ width: '100%' }} />
           </Form.Item>
         </Form>
       </Modal>

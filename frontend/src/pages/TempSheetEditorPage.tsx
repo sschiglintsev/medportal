@@ -15,7 +15,6 @@ import {
   clearTempSheetColumn,
   fetchTempSheet,
   updateTempSheetColumn,
-  updateTempSheetHeader,
 } from '../Core/services/temp-sheet.service';
 import { useAppStore } from '../Core/store/app.store';
 import type { TemperatureBand, TempSheet, TempSheetColumnData } from '../Core/types/common';
@@ -41,7 +40,6 @@ export function TempSheetEditorPage({ sheetId, onBack }: Props) {
 
   const [sheet, setSheet] = useState<(TempSheet & { can_edit?: boolean }) | null>(null);
   const [columns, setColumns] = useState<TempSheetColumnData[]>([]);
-  const [heightDraft, setHeightDraft] = useState('');
   const [loading, setLoading] = useState(true);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
@@ -75,7 +73,6 @@ export function TempSheetEditorPage({ sheetId, onBack }: Props) {
       }
       setSheet(data);
       setColumns(normalizeColumns(data.columns));
-      setHeightDraft(data.height_cm != null ? String(data.height_cm) : '');
     } catch {
       void message.error('Не удалось загрузить лист');
       onBack();
@@ -172,19 +169,6 @@ export function TempSheetEditorPage({ sheetId, onBack }: Props) {
 
     void enqueue(async () => {
       await updateTempSheetColumn(token, sheetId, colIndex, payload);
-    });
-  };
-
-  const handleHeightBlur = () => {
-    const trimmed = heightDraft.trim().replace(',', '.');
-    const value = trimmed === '' ? null : Number(trimmed);
-    if (trimmed !== '' && (isNaN(value as number) || (value as number) < 0 || (value as number) > 300)) {
-      void message.error('Рост: число от 0 до 300');
-      return;
-    }
-    void enqueue(async () => {
-      await updateTempSheetHeader(token, sheetId, value);
-      setSheet((s) => (s ? { ...s, height_cm: value } : s));
     });
   };
 
@@ -301,12 +285,9 @@ export function TempSheetEditorPage({ sheetId, onBack }: Props) {
       </div>
 
       <TempSheetForm
-        sheet={{ ...sheet, height_cm: heightDraft === '' ? null : Number(heightDraft) || sheet.height_cm }}
+        sheet={sheet}
         columns={columns}
         mode="edit"
-        heightDraft={heightDraft}
-        onHeightChange={setHeightDraft}
-        onHeightBlur={handleHeightBlur}
         onCellChange={handleCellChange}
         onTempBandToggle={handleTempBandToggle}
       />
@@ -315,13 +296,7 @@ export function TempSheetEditorPage({ sheetId, onBack }: Props) {
       <div className="temp-sheets-page__print-source" aria-hidden>
         <div ref={printRef}>
           <TempSheetForm
-            sheet={{
-              ...sheet,
-              height_cm:
-                heightDraft.trim() === ''
-                  ? null
-                  : Number(heightDraft.replace(',', '.')) || sheet.height_cm,
-            }}
+            sheet={sheet}
             columns={columns}
             mode="print"
             showColumnNumbers={false}

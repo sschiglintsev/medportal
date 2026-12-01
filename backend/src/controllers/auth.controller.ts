@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import type { SignOptions } from 'jsonwebtoken';
 
 import { withDbClient } from '../db';
+import { MIN_PASSWORD_LENGTH } from '../utils/password';
 import type { AuthenticatedRequest } from '../middlewares/auth.middleware';
 import { ensureAuthTables, getRegistrationRoles, getRoleByValue } from '../services/role.service';
 
@@ -182,6 +183,11 @@ export async function register(req: Request, res: Response, next: NextFunction):
     const roleValue = body.role;
     const password = body.password;
 
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      res.status(422).json({ message: `Пароль должен быть не короче ${MIN_PASSWORD_LENGTH} символов` });
+      return;
+    }
+
     // Серверная проверка: публичная регистрация не выдаёт привилегированные роли
     if (PRIVILEGED_ROLES.has(roleValue)) {
       res.status(403).json({ message: 'Cannot register with a privileged role' });
@@ -266,15 +272,10 @@ export async function changePassword(
 
     const newPassword = body.newPassword;
 
-    // Сотрудники (role='employee') — упрощённые требования: минимум 8 символов, без ограничений по сложности
-    // Все остальные роли — минимум 15 символов (политика безопасности)
-    const isEmployee = req.user!.role === 'employee';
-    const minPasswordLength = isEmployee ? 8 : 15;
-
-    if (newPassword.length < minPasswordLength) {
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
       res.status(422).json({
         code: 'VALIDATION_ERROR',
-        message: `New password must be at least ${minPasswordLength} characters`,
+        message: `New password must be at least ${MIN_PASSWORD_LENGTH} characters`,
       });
       return;
     }

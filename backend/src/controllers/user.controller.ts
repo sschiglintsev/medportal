@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import { NextFunction, Request, Response } from 'express';
 
 import { withDbClient } from '../db';
+import { MIN_PASSWORD_LENGTH } from '../utils/password';
 import type { AuthenticatedRequest } from '../middlewares/auth.middleware';
 import { getRoleByValue } from '../services/role.service';
 
@@ -45,6 +46,11 @@ export async function createUser(req: AuthenticatedRequest, res: Response, next:
     const fullName = body.fullName.trim();
     const roleValue = body.role;
     const password = body.password;
+
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      res.status(422).json({ message: `Пароль должен быть не короче ${MIN_PASSWORD_LENGTH} символов` });
+      return;
+    }
 
     const roleMeta = await getRoleByValue(roleValue);
     if (!roleMeta || !roleMeta.is_active) {
@@ -148,6 +154,10 @@ export async function updateUser(req: AuthenticatedRequest, res: Response, next:
     }
 
     if (body.password) {
+      if (body.password.length < MIN_PASSWORD_LENGTH) {
+        res.status(422).json({ message: `Пароль должен быть не короче ${MIN_PASSWORD_LENGTH} символов` });
+        return;
+      }
       const hash = await bcrypt.hash(body.password, 10);
       updates.push(`password_hash = $${paramIdx++}`);
       params.push(hash);

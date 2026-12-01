@@ -8,7 +8,6 @@ import {
   COLUMN_COUNT,
   TEMP_SHEET_ROWS,
   TEMP_SHEET_TITLE,
-  formatAge,
   formatDateDisplay,
   formatTimeDisplay,
 } from './tempSheetForm';
@@ -38,7 +37,7 @@ export function downloadTempSheetExcel(sheet: TempSheet, columns: TempSheetColum
 
   const titleRow = [TEMP_SHEET_TITLE, ...Array(COLUMN_COUNT).fill('')];
   const metaRow = [
-    `ФИО: ${sheet.patient_name}; возраст: ${formatAge(sheet.birth_date)}; рост, см: ${sheet.height_cm ?? ''}; отделение: ${sheet.department_name}`,
+    `ФИО: ${sheet.patient_name}; дата рождения: ${formatDateDisplay(sheet.birth_date)}; отделение: ${sheet.department_name}`,
     ...Array(COLUMN_COUNT).fill(''),
   ];
 
